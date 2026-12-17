@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulasi Eksitasi Generator: AVR ke Brush & Slip Ring + Dioda Bridge Charge Battery</title>
+  <title>Simulasi Realistis Eksitasi Generator: AVR ke Brush & Slip Ring + Dioda Bridge</title>
   <style>
     :root {
-      --bg-dark: #0b111a;
-      --panel-bg: #131c2b;
-      --panel-border: #25354d;
+      --bg-dark: #070c14;
+      --panel-bg: #111a29;
+      --panel-border: #22344f;
       --text-main: #e2e8f0;
       --text-muted: #94a3b8;
       --accent-blue: #38bdf8;
       --accent-green: #22c55e;
       --accent-amber: #f59e0b;
       --accent-red: #ef4444;
-      --accent-purple: #a855f7;
+      --accent-copper: #fb923c;
     }
 
     * {
@@ -26,7 +26,7 @@
     }
 
     body {
-      background-color: var(--bg-dark);
+      background: radial-gradient(circle at top, #0f1c2e 0%, var(--bg-dark) 70%);
       color: var(--text-main);
       min-height: 100vh;
       padding: 16px;
@@ -39,20 +39,20 @@
       align-items: center;
       gap: 12px;
       padding: 14px 20px;
-      background: var(--panel-bg);
+      background: rgba(17, 26, 41, 0.9);
       border: 1px solid var(--panel-border);
       border-radius: 12px;
       margin-bottom: 16px;
+      backdrop-filter: blur(8px);
     }
 
     header h1 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: var(--accent-blue);
-      letter-spacing: 0.3px;
     }
 
     header p {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -64,24 +64,24 @@
     }
 
     button {
-      background: #1e293b;
+      background: #1a273c;
       color: var(--text-main);
       border: 1px solid var(--panel-border);
       padding: 8px 14px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       transition: all 0.2s;
     }
 
     button:hover {
-      background: #27364e;
+      background: #243652;
     }
 
     button.active {
       background: var(--accent-blue);
-      color: #0b111a;
+      color: #070c14;
       border-color: var(--accent-blue);
     }
 
@@ -93,27 +93,27 @@
 
     .grid-main {
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 330px;
       gap: 16px;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1040px) {
       .grid-main {
         grid-template-columns: 1fr;
       }
     }
 
     .card {
-      background: var(--panel-bg);
+      background: rgba(17, 26, 41, 0.92);
       border: 1px solid var(--panel-border);
       border-radius: 12px;
       padding: 16px;
     }
 
     .card-title {
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: var(--text-muted);
       margin-bottom: 12px;
       display: flex;
@@ -122,26 +122,15 @@
     }
 
     .badge {
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
-      background: #1e293b;
+      background: #0d261a;
       color: var(--accent-green);
-      border: 1px solid var(--accent-green);
+      border: 1px solid #166534;
     }
 
-    .badge.warn {
-      color: var(--accent-amber);
-      border-color: var(--accent-amber);
-    }
-
-    .badge.err {
-      color: var(--accent-red);
-      border-color: var(--accent-red);
-    }
-
-    /* Meters Row */
     .meters {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -150,7 +139,7 @@
     }
 
     .meter-box {
-      background: #0d1522;
+      background: #0b121e;
       border: 1px solid var(--panel-border);
       border-radius: 10px;
       padding: 12px;
@@ -158,22 +147,22 @@
     }
 
     .meter-label {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       margin-bottom: 4px;
     }
 
     .meter-val {
       font-family: 'Courier New', monospace;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       color: var(--accent-green);
     }
 
     .meter-val.blue { color: var(--accent-blue); }
     .meter-val.amber { color: var(--accent-amber); }
-    .meter-val.purple { color: var(--accent-purple); }
     .meter-val.red { color: var(--accent-red); }
+    .meter-val.copper { color: var(--accent-copper); }
 
     .meter-sub {
       font-size: 0.72rem;
@@ -181,11 +170,10 @@
       margin-top: 2px;
     }
 
-    /* Canvas Wrappers */
     .canvas-container {
       width: 100%;
-      background: #080d14;
-      border: 1px solid #1f2e45;
+      background: #060a11;
+      border: 1px solid #1c2c44;
       border-radius: 10px;
       overflow: hidden;
       margin-bottom: 14px;
@@ -196,11 +184,10 @@
       width: 100%;
     }
 
-    /* Controls */
     .control-group {
-      margin-bottom: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #1f2e45;
+      margin-bottom: 15px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid #1c2c44;
     }
 
     .control-group:last-child {
@@ -212,7 +199,7 @@
     .control-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       margin-bottom: 6px;
     }
 
@@ -240,12 +227,12 @@
       justify-content: space-between;
       align-items: center;
       margin-top: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .info-box {
-      background: #0d1522;
-      border-left: 3px solid var(--accent-blue);
+      background: #0b121e;
+      border-left: 3px solid var(--accent-copper);
       padding: 10px 12px;
       border-radius: 6px;
       font-size: 0.8rem;
@@ -258,8 +245,8 @@
 
   <header>
     <div>
-      <h1>⚡ Simulasi Eksitasi Generator Sinkron (AVR & Charge Battery)</h1>
-      <p>Default: AVR Output (F+/F-) Langsung ke Carbon Brush & Slip Ring | Dioda Bridge Terpisah untuk Charge Battery</p>
+      <h1>⚙️ Simulasi Realistis Eksitasi Generator (AVR → Brush & Slip Ring)</h1>
+      <p>Visualisasi mekanis rotor, slip ring, carbon brush, stator tembaga, dan dioda bridge charge battery</p>
     </div>
     <div class="mode-switch">
       <button id="btnModeDirect" class="active" onclick="setTopology('direct')">AVR → Brush (Dioda = Charger)</button>
@@ -268,7 +255,6 @@
   </header>
 
   <div class="grid-main">
-    <!-- Left Column: Meters + Schematic + Oscilloscope -->
     <div>
       <div class="meters">
         <div class="meter-box">
@@ -284,42 +270,41 @@
         <div class="meter-box">
           <div class="meter-label">CHARGE BATTERY (DC)</div>
           <div class="meter-val amber" id="valBattDc">13.8 V</div>
-          <div class="meter-sub" id="subBattAmp">Arus Charge: 4.2 A</div>
+          <div class="meter-sub" id="subBattAmp">Arus Charge: 4.0 A</div>
         </div>
         <div class="meter-box">
           <div class="meter-label">STATUS SISTEM</div>
-          <div class="meter-val purple" id="valStatus" style="font-size: 1.1rem; padding-top: 6px;">NORMAL</div>
+          <div class="meter-val copper" id="valStatus" style="font-size: 1.05rem; padding-top: 6px;">NORMAL</div>
           <div class="meter-sub" id="subTopologi">AVR Direct ke Brush</div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom: 16px;">
         <div class="card-title">
-          <span>Diagram Skematik Animasi & Aliran Arus</span>
+          <span>Visualisasi Mekanis & Aliran Arus Generator</span>
           <span class="badge" id="badgeAnim">AKTIF</span>
         </div>
         <div class="canvas-container">
-          <canvas id="schematicCanvas" width="900" height="410"></canvas>
+          <canvas id="schematicCanvas" width="920" height="440"></canvas>
         </div>
         <div class="info-box" id="infoText">
-          <strong>Konfigurasi Aktif (AVR Direct → Carbon Brush):</strong> Terminal <code>F+ / F-</code> dari modul AVR langsung masuk ke <strong>Carbon Brush & Slip Ring</strong> untuk menyuplai arus DC ke kumparan medan rotor. Sedangkan <strong>Dioda Bridge</strong> berada di rangkaian terpisah, menyearahkan tegangan AC dari <em>Charging Winding</em> untuk mengisi baterai (aki starter/panel).
+          <strong>Konfigurasi Aktif:</strong> Output <code>F+ / F-</code> dari AVR mengalir langsung ke <strong>carbon brush</strong> yang menekan permukaan <strong>slip ring</strong> tembaga di poros rotor. Dioda bridge berada di jalur terpisah untuk menyearahkan suplai pengisian aki (battery).
         </div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Osiloskop Real-Time (Biru: Output AC Generator | Kuning: Riak DC Dioda Bridge)</span>
+          <span>Osiloskop Real-Time (Biru: Output VAC | Kuning: Riak DC Dioda Bridge)</span>
         </div>
         <div class="canvas-container" style="margin-bottom: 0;">
-          <canvas id="scopeCanvas" width="900" height="170"></canvas>
+          <canvas id="scopeCanvas" width="920" height="165"></canvas>
         </div>
       </div>
     </div>
 
-    <!-- Right Column: Controls -->
     <div class="card">
       <div class="card-title">
-        <span>Panel Kontrol Simulasi</span>
+        <span>Panel Kontrol</span>
       </div>
 
       <div class="control-group">
@@ -332,7 +317,7 @@
           <button onclick="setPreset('under')">Under-Excite</button>
           <button onclick="setPreset('normal')">Normal 220V</button>
           <button onclick="setPreset('over')">Over-Excite</button>
-          <button id="btnFault" class="danger" onclick="toggleDiodeFault()">Simulasi Dioda Putus</button>
+          <button id="btnFault" class="danger" onclick="toggleDiodeFault()">Gangguan Dioda</button>
         </div>
       </div>
 
@@ -346,7 +331,7 @@
 
       <div class="control-group">
         <div class="control-label">
-          <span>Sistem Baterai (Charger)</span>
+          <span>Sistem Baterai</span>
           <span class="val" id="lblBattSys">12V DC</span>
         </div>
         <div class="btn-grid">
@@ -362,14 +347,14 @@
         </div>
         <input type="range" id="rngCharge" min="0" max="100" value="40" oninput="updateControls()" />
         <div class="toggle-row">
-          <span>Aktifkan Charging Winding</span>
+          <span>Charging Winding</span>
           <button id="btnChargeToggle" class="active" onclick="toggleCharging()">ON</button>
         </div>
       </div>
 
       <div class="control-group">
         <div class="toggle-row">
-          <span>Status Mesin / Generator</span>
+          <span>Status Generator</span>
           <button id="btnPower" class="active" onclick="toggleRun()">RUNNING</button>
         </div>
       </div>
@@ -384,14 +369,15 @@
 
     let state = {
       running: true,
-      topology: 'direct', // 'direct' or 'exciter'
+      topology: 'direct',
       avrPercent: 70,
       rpm: 1500,
       battSystem: 12,
       chargeLoad: 40,
       chargingOn: true,
       diodeFault: false,
-      phase: 0
+      phase: 0,
+      rotorAngle: 0
     };
 
     function setTopology(mode) {
@@ -399,12 +385,11 @@
       document.getElementById('btnModeDirect').classList.toggle('active', mode === 'direct');
       document.getElementById('btnModeExciter').classList.toggle('active', mode === 'exciter');
       document.getElementById('subTopologi').textContent = mode === 'direct' ? 'AVR Direct ke Brush' : 'Dioda di Jalur Eksitasi';
-      
       const info = document.getElementById('infoText');
       if (mode === 'direct') {
-        info.innerHTML = '<strong>Konfigurasi Aktif (AVR Direct → Carbon Brush):</strong> Terminal <code>F+ / F-</code> dari modul AVR langsung masuk ke <strong>Carbon Brush & Slip Ring</strong> untuk menyuplai arus DC ke kumparan medan rotor. Sedangkan <strong>Dioda Bridge</strong> berada di rangkaian terpisah, menyearahkan tegangan AC dari <em>Charging Winding</em> untuk mengisi baterai (aki starter/panel).';
+        info.innerHTML = '<strong>Konfigurasi Aktif:</strong> Output <code>F+ / F-</code> dari AVR mengalir langsung ke <strong>carbon brush</strong> yang menekan permukaan <strong>slip ring</strong> tembaga di poros rotor. Dioda bridge berada di jalur terpisah untuk menyearahkan suplai pengisian aki (battery).';
       } else {
-        info.innerHTML = '<strong>Mode Perbandingan (Dioda di Jalur Eksitasi):</strong> Tegangan AC dari jalur eksitasi/suplai disearahkan lebih dulu oleh <strong>Dioda Bridge</strong> menjadi DC sebelum diteruskan ke <strong>Carbon Brush & Slip Ring</strong>. Jika salah satu dioda putus/short, gelombang output eksitasi akan pincang dan tegangan AC generator ikut berfluktuasi.';
+        info.innerHTML = '<strong>Mode Perbandingan:</strong> Arus eksitasi melewati <strong>dioda bridge</strong> terlebih dahulu sebelum menuju <strong>carbon brush & slip ring</strong>. Gangguan pada dioda akan menurunkan arus medan dan membuat output VAC tidak stabil.';
       }
       updateCalculations();
     }
@@ -467,19 +452,15 @@
       }
       const speedFactor = state.rpm / 1500;
       const freq = 50 * speedFactor;
+      const excFactor = state.avrPercent / 70;
+      const faultDrop = (state.topology === 'exciter' && state.diodeFault) ? 0.65 : 1.0;
 
-      // AVR DC Output to Brush
-      let excFactor = state.avrPercent / 70;
-      let faultDrop = (state.topology === 'exciter' && state.diodeFault) ? 0.65 : 1.0;
       const avrV = 42.5 * excFactor * faultDrop;
-      const avrI = avrV / 12.5; // Asumsi resistansi rotor 12.5 Ohm
-
-      // Output VAC Generator
+      const avrI = avrV / 12.5;
       let vac = 220 * excFactor * speedFactor * faultDrop;
       if (vac > 300) vac = 300;
 
-      // Charge Battery Circuit
-      let battV = state.battSystem * 1.03; // Tegangan istirahat aki
+      let battV = state.battSystem * 1.03;
       let battI = 0;
       if (state.chargingOn) {
         const diodeEff = state.diodeFault ? 0.52 : 1.0;
@@ -514,30 +495,12 @@
         statusEl.className = 'meter-val red';
       } else {
         statusEl.textContent = 'NORMAL';
-        statusEl.className = 'meter-val';
+        statusEl.className = 'meter-val copper';
       }
     }
 
-    function drawBox(ctx, x, y, w, h, title, sub, color) {
-      ctx.fillStyle = '#131c2b';
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 13px Segoe UI, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(title, x + w / 2, y + h / 2 - 6);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px Courier New, monospace';
-      ctx.fillText(sub, x + w / 2, y + h / 2 + 14);
-    }
-
-    function drawParticles(ctx, x1, y1, x2, y2, color, speed, active) {
-      ctx.strokeStyle = active ? color : '#334155';
+    function drawWireFlow(ctx, x1, y1, x2, y2, color, speed, active) {
+      ctx.strokeStyle = active ? color : '#26354d';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -546,16 +509,199 @@
 
       if (!active || speed <= 0) return;
       const dist = Math.hypot(x2 - x1, y2 - y1);
-      const count = Math.max(2, Math.floor(dist / 35));
+      const count = Math.max(2, Math.floor(dist / 32));
       for (let i = 0; i < count; i++) {
-        let t = ((state.phase * speed * 0.04) + (i / count)) % 1;
-        let px = x1 + (x2 - x1) * t;
-        let py = y1 + (y2 - y1) * t;
-        ctx.fillStyle = '#ffffff';
+        const t = ((state.phase * speed * 0.035) + (i / count)) % 1;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
-        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    function drawAvrModule(ctx, x, y, w, h, avrV) {
+      const grad = ctx.createLinearGradient(x, y, x, y + h);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cooling fins & LED
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AVR MODULE', x + w / 2, y + 24);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 13px Courier New, monospace';
+      ctx.fillText(`${avrV.toFixed(1)} VDC`, x + w / 2, y + 48);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Courier New, monospace';
+      ctx.fillText('Terminal F+ / F-', x + w / 2, y + 70);
+    }
+
+    function drawSlipRingAndBrush(ctx, cx, cy, avrI, active) {
+      // Shaft
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(cx - 55, cy - 8, 110, 16);
+
+      // Two copper slip rings rotating
+      const ringColors = ['#ea580c', '#c2410c'];
+      [-18, 18].forEach((offsetX, idx) => {
+        ctx.save();
+        ctx.translate(cx + offsetX, cy);
+        ctx.rotate(active ? state.rotorAngle : 0);
+        ctx.fillStyle = ringColors[idx];
+        ctx.beginPath();
+        ctx.roundRect(-8, -28, 16, 56, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#fdba74';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-8, -28, 16, 56);
+        ctx.restore();
+      });
+
+      // Carbon brushes pressing top & bottom
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      // Top brush
+      ctx.fillRect(cx - 26, cy - 42, 16, 14);
+      ctx.strokeRect(cx - 26, cy - 42, 16, 14);
+      // Bottom brush
+      ctx.fillRect(cx + 10, cy + 28, 16, 14);
+      ctx.strokeRect(cx + 10, cy + 28, 16, 14);
+
+      // Spark indicator if high current or fault
+      if (active && (avrI > 4.2 || state.diodeFault)) {
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(cx - 18, cy - 28, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SLIP RING & BRUSH', cx, cy + 62);
+    }
+
+    function drawStatorAssembly(ctx, cx, cy, vac, freq, active) {
+      // Laminated outer stator core
+      const glow = Math.min(1, vac / 240);
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Magnetic flux aura
+      if (active && vac > 10) {
+        const radGrad = ctx.createRadialGradient(0, 0, 28, 0, 0, 66);
+        radGrad.addColorStop(0, `rgba(34, 197, 94, ${0.28 * glow})`);
+        radGrad.addColorStop(1, 'rgba(34, 197, 94, 0)');
+        ctx.fillStyle = radGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 66, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Outer iron ring
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Copper stator coils around ring
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const wx = Math.cos(a) * 35;
+        const wy = Math.sin(a) * 35;
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.arc(wx, wy, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Rotating inner rotor pole
+      ctx.rotate(active ? state.rotorAngle : 0);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(-20, -8, 40, 16);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(10, -10, 12, 20); // N pole
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(-22, -10, 12, 20); // S pole
+      ctx.restore();
+
+      ctx.fillStyle = '#22c55e';
+      ctx.font = 'bold 12px Courier New, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${vac.toFixed(1)} VAC`, cx, cy + 64);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Courier New, monospace';
+      ctx.fillText(`${freq.toFixed(1)} Hz`, cx, cy + 79);
+    }
+
+    function drawDiodeBridgeBlock(ctx, x, y, w, h, fault, labelSub) {
+      ctx.fillStyle = '#131c2b';
+      ctx.strokeStyle = fault ? '#ef4444' : '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Draw diamond bridge icon
+      const mx = x + w / 2;
+      const my = y + h / 2 - 4;
+      ctx.strokeStyle = fault ? '#ef4444' : '#fbbf24';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(mx, my - 16);
+      ctx.lineTo(mx + 18, my);
+      ctx.lineTo(mx, my + 16);
+      ctx.lineTo(mx - 18, my);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.fillStyle = fault ? '#ef4444' : '#f8fafc';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(fault ? 'DIODA PUTUS!' : 'DIODA BRIDGE', mx, y + h - 18);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px Courier New, monospace';
+      ctx.fillText(labelSub, mx, y + h - 5);
+    }
+
+    function drawBatteryBlock(ctx, x, y, w, h, volts, amps, battSys) {
+      ctx.fillStyle = '#111827';
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Battery terminals
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(x + 18, y - 7, 14, 7);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(x + w - 32, y - 7, 14, 7);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`BATTERY ${battSys}V`, x + w / 2, y + 26);
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 13px Courier New, monospace';
+      ctx.fillText(`${volts.toFixed(1)} VDC`, x + w / 2, y + 48);
+      ctx.fillStyle = '#22c55e';
+      ctx.font = '11px Courier New, monospace';
+      ctx.fillText(`Charge: ${amps.toFixed(1)} A`, x + w / 2, y + 67);
     }
 
     function drawSchematic() {
@@ -564,87 +710,75 @@
       const h = schemCanvas.height;
       sCtx.clearRect(0, 0, w, h);
 
-      // Background grid
-      sCtx.strokeStyle = '#111b2b';
+      // Subtle technical grid
+      sCtx.strokeStyle = '#0d1624';
       sCtx.lineWidth = 1;
-      for (let i = 0; i < w; i += 30) {
-        sCtx.beginPath(); sCtx.moveTo(i, 0); sCtx.lineTo(i, h); sCtx.stroke();
+      for (let gx = 0; gx < w; gx += 30) {
+        sCtx.beginPath(); sCtx.moveTo(gx, 0); sCtx.lineTo(gx, h); sCtx.stroke();
       }
-      for (let j = 0; j < h; j += 30) {
-        sCtx.beginPath(); sCtx.moveTo(0, j); sCtx.lineTo(w, j); sCtx.stroke();
+      for (let gy = 0; gy < h; gy += 30) {
+        sCtx.beginPath(); sCtx.moveTo(0, gy); sCtx.lineTo(w, gy); sCtx.stroke();
       }
 
-      // Section labels
       sCtx.fillStyle = '#64748b';
       sCtx.font = 'bold 11px Segoe UI, sans-serif';
       sCtx.textAlign = 'left';
-      sCtx.fillText('JALUR 1: SISTEM EKSITASI UTAMA (AVR → BRUSH & SLIP RING → OUTPUT AC)', 24, 28);
-      sCtx.fillText('JALUR 2: RANGKAIAN TERPISAH (DIODA BRIDGE UNTUK CHARGE BATTERY)', 24, 245);
+      sCtx.fillText('JALUR EKSITASI UTAMA: AVR (F+/F-) → CARBON BRUSH & SLIP RING → ROTOR & STATOR AC', 24, 26);
+      sCtx.fillText('JALUR TERPISAH CHARGE BATTERY: CHARGING WINDING → DIODA BRIDGE → AKI', 24, 258);
 
       const activeMain = state.running && state.rpm > 0;
       const activeCharge = activeMain && state.chargingOn;
 
-      // Top Track: Excitation
-      drawBox(sCtx, 40, 60, 150, 90, 'MODUL AVR', `OUT: ${m.avrV.toFixed(1)} VDC`, '#38bdf8');
+      drawAvrModule(sCtx, 35, 62, 150, 92, m.avrV);
 
       if (state.topology === 'direct') {
-        drawParticles(sCtx, 190, 88, 360, 88, '#38bdf8', m.avrI, activeMain);
-        drawParticles(sCtx, 360, 122, 190, 122, '#0ea5e9', m.avrI, activeMain);
+        drawWireFlow(sCtx, 185, 86, 355, 86, '#38bdf8', m.avrI, activeMain);
+        drawWireFlow(sCtx, 355, 130, 185, 130, '#0ea5e9', m.avrI, activeMain);
         sCtx.fillStyle = '#38bdf8';
-        sCtx.font = '11px Courier New';
+        sCtx.font = '11px Courier New, monospace';
         sCtx.textAlign = 'center';
-        sCtx.fillText('F+ (Direct)', 275, 78);
-        sCtx.fillText('F- (Return)', 275, 140);
+        sCtx.fillText('F+ Direct', 270, 76);
+        sCtx.fillText('F- Return', 270, 146);
       } else {
-        drawParticles(sCtx, 190, 105, 225, 105, '#38bdf8', m.avrI, activeMain);
-        drawBox(sCtx, 225, 70, 105, 70, 'DIODA BRIDGE', state.diodeFault ? 'FAULT!' : 'AC → DC', state.diodeFault ? '#ef4444' : '#f59e0b');
-        drawParticles(sCtx, 330, 105, 360, 105, state.diodeFault ? '#ef4444' : '#f59e0b', m.avrI, activeMain);
+        drawWireFlow(sCtx, 185, 108, 222, 108, '#38bdf8', m.avrI, activeMain);
+        drawDiodeBridgeBlock(sCtx, 222, 62, 112, 92, state.diodeFault, 'Eksitasi DC');
+        drawWireFlow(sCtx, 334, 108, 365, 108, state.diodeFault ? '#ef4444' : '#f59e0b', m.avrI, activeMain);
       }
 
-      // Carbon Brush & Slip Ring
-      drawBox(sCtx, 360, 55, 160, 100, 'BRUSH & SLIP RING', 'Medan Rotor (DC)', '#a855f7');
+      drawSlipRingAndBrush(sCtx, 435, 108, m.avrI, activeMain);
+      drawWireFlow(sCtx, 490, 108, 635, 108, '#a855f7', m.avrI * 0.9, activeMain);
+      drawStatorAssembly(sCtx, 715, 108, m.vac, m.freq, activeMain);
 
-      // Rotor Spinning Indicator
-      sCtx.save();
-      sCtx.translate(440, 185);
-      sCtx.rotate(activeMain ? state.phase * 0.1 * (state.rpm / 1500) : 0);
-      sCtx.strokeStyle = '#a855f7';
-      sCtx.lineWidth = 3;
-      sCtx.beginPath();
-      sCtx.arc(0, 0, 18, 0, Math.PI * 2);
-      sCtx.moveTo(-18, 0); sCtx.lineTo(18, 0);
-      sCtx.moveTo(0, -18); sCtx.lineTo(0, 18);
-      sCtx.stroke();
-      sCtx.restore();
-
-      // Magnetic Coupling to Stator
-      drawParticles(sCtx, 520, 105, 650, 105, '#22c55e', m.vac / 60, activeMain);
-      sCtx.fillStyle = '#22c55e';
-      sCtx.font = '11px Courier New';
-      sCtx.textAlign = 'center';
-      sCtx.fillText('Fluks Magnet', 585, 95);
-
-      // Output Generator
-      drawBox(sCtx, 650, 55, 200, 100, 'STATOR / OUTPUT AC', `${m.vac.toFixed(1)} VAC | ${m.freq.toFixed(1)} Hz`, '#22c55e');
-
-      // Divider
-      sCtx.strokeStyle = '#1e293b';
+      // Divider line
+      sCtx.strokeStyle = '#1b2b42';
       sCtx.setLineDash([6, 6]);
       sCtx.beginPath();
-      sCtx.moveTo(24, 222);
-      sCtx.lineTo(w - 24, 222);
+      sCtx.moveTo(24, 232);
+      sCtx.lineTo(w - 24, 232);
       sCtx.stroke();
       sCtx.setLineDash([]);
 
-      // Bottom Track: Separate Charge Battery
-      drawBox(sCtx, 40, 275, 190, 90, 'CHARGING WINDING', 'Lilitan Bantu AC', '#64748b');
-      drawParticles(sCtx, 230, 320, 345, 320, '#f59e0b', activeCharge ? 2 : 0, activeCharge);
+      // Bottom separate charge circuit
+      sCtx.fillStyle = '#131c2b';
+      sCtx.strokeStyle = '#64748b';
+      sCtx.lineWidth = 2;
+      sCtx.beginPath();
+      sCtx.roundRect(35, 285, 175, 85, 8);
+      sCtx.fill();
+      sCtx.stroke();
+      sCtx.fillStyle = '#f8fafc';
+      sCtx.font = 'bold 12px Segoe UI, sans-serif';
+      sCtx.textAlign = 'center';
+      sCtx.fillText('CHARGING WINDING', 122, 318);
+      sCtx.fillStyle = '#94a3b8';
+      sCtx.font = '11px Courier New, monospace';
+      sCtx.fillText('Lilitan Bantu AC', 122, 340);
 
-      const bridgeColor = state.diodeFault && state.topology === 'direct' ? '#ef4444' : '#f59e0b';
-      drawBox(sCtx, 345, 270, 185, 100, 'DIODA BRIDGE', state.diodeFault && state.topology === 'direct' ? '1 DIODA PUTUS!' : 'Penyearah Charger', bridgeColor);
-      drawParticles(sCtx, 530, 320, 650, 320, bridgeColor, m.battI * 0.8, activeCharge);
-
-      drawBox(sCtx, 650, 275, 200, 90, `BATTERY ${state.battSystem}V`, `${m.battV.toFixed(1)} VDC | ${m.battI.toFixed(1)} A`, '#22c55e');
+      drawWireFlow(sCtx, 210, 327, 345, 327, '#f59e0b', activeCharge ? 2.2 : 0, activeCharge);
+      const bridgeFault = state.diodeFault && state.topology === 'direct';
+      drawDiodeBridgeBlock(sCtx, 345, 282, 160, 90, bridgeFault, 'Penyearah Aki');
+      drawWireFlow(sCtx, 505, 327, 635, 327, bridgeFault ? '#ef4444' : '#22c55e', m.battI * 0.85, activeCharge);
+      drawBatteryBlock(sCtx, 635, 285, 185, 85, m.battV, m.battI, state.battSystem);
     }
 
     function drawScope() {
@@ -653,36 +787,35 @@
       const h = scopeCanvas.height;
       oCtx.clearRect(0, 0, w, h);
 
-      // Center line
-      oCtx.strokeStyle = '#1e293b';
+      oCtx.strokeStyle = '#19263a';
       oCtx.lineWidth = 1;
       oCtx.beginPath();
       oCtx.moveTo(0, h / 2);
       oCtx.lineTo(w, h / 2);
       oCtx.stroke();
 
-      // AC Sine Wave (Blue)
+      // AC output sine
       oCtx.strokeStyle = '#38bdf8';
-      oCtx.lineWidth = 2.5;
+      oCtx.lineWidth = 2.4;
       oCtx.beginPath();
       const ampAc = Math.min(h * 0.42, (m.vac / 280) * (h * 0.42));
       for (let x = 0; x < w; x++) {
-        let angle = (x * 0.03) * (m.freq / 50) - state.phase * 0.15;
-        let y = (h / 2) - Math.sin(angle) * ampAc;
+        const angle = (x * 0.03) * (m.freq / 50) - state.phase * 0.15;
+        const y = (h / 2) - Math.sin(angle) * ampAc;
         if (x === 0) oCtx.moveTo(x, y); else oCtx.lineTo(x, y);
       }
       oCtx.stroke();
 
-      // Rectified Diode Bridge Ripple (Amber)
+      // Rectified diode ripple
       oCtx.strokeStyle = state.diodeFault ? '#ef4444' : '#f59e0b';
       oCtx.lineWidth = 2;
       oCtx.beginPath();
-      const baseDc = h * 0.82;
-      const rippleAmp = state.chargingOn && state.running ? (state.diodeFault ? 38 : 16) : 0;
+      const baseDc = h * 0.84;
+      const rippleAmp = state.chargingOn && state.running ? (state.diodeFault ? 34 : 15) : 0;
       for (let x = 0; x < w; x++) {
-        let angle = (x * 0.03) - state.phase * 0.15;
-        let wave = state.diodeFault ? Math.max(0, Math.sin(angle)) : Math.abs(Math.sin(angle));
-        let y = baseDc - wave * rippleAmp;
+        const angle = (x * 0.03) - state.phase * 0.15;
+        const wave = state.diodeFault ? Math.max(0, Math.sin(angle)) : Math.abs(Math.sin(angle));
+        const y = baseDc - wave * rippleAmp;
         if (x === 0) oCtx.moveTo(x, y); else oCtx.lineTo(x, y);
       }
       oCtx.stroke();
@@ -691,6 +824,7 @@
     function loop() {
       if (state.running && state.rpm > 0) {
         state.phase += 1;
+        state.rotorAngle += 0.04 * (state.rpm / 1500);
       }
       drawSchematic();
       drawScope();
